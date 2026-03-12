@@ -1,0 +1,48 @@
+
+#INC_DIR =-I/usr/compiler/intel_cc_80/include
+#LIB_DIR =-L /usr/compiler/intel_cc_80/lib #:/usr/compiler/intel_cc_80/lib
+#LIB_OBJ =/usr/compiler/intel_fc_80/lib/libifcore.a #/usr/compiler/intel_fc_80/lib/for_main.o#
+compiler = intel
+ifeq ($(compiler),intel) 
+  CCC     =ecc#/usr/compiler/intel_cc_80/bin/icc #g++
+  FC      =efc#/usr/compiler/intel_fc_80/bin/ifort#g77
+else
+  CCC     =gcc
+  FC      =g77
+endif
+
+OPTS	= -O3
+#OPTS	= -g
+CFLAGS	=${OPTS} #-O3
+FFLAGS  =${OPTS} #-O3
+EXE 	= readcdb.1.0.3.x
+
+FOBJ    = equaledge.o fconvert.o	
+COBJ	= num2char.o timer.o io.o cdbpth.o geominfo.o main.o
+
+ifeq ($(compiler), intel)
+$(EXE) : $(FOBJ) $(COBJ)
+	$(FC) $(FFLAGS) $(FOBJ) $(COBJ) $(LIB_OBJ) -o $@ 
+	cp $(EXE) ${HOME}/geom/READCDB.X
+	mv $(EXE) /workspace/xmpan/geomw/READCDB.X
+#$(LIB_OBJ)
+#$(LIB_OBJ) $(LIB_DIR)
+
+else
+
+$(EXE)	: $(FOBJ) $(COBJ)
+	$(CCC) -lm -lg2c $(CFLAGS) $(FOBJ) $(COBJ) -o $@
+
+endif
+
+
+
+$(fOBJ):%.o:%.f
+	$(FC) -c $(FFLAGS) $< -o $@
+$(COBJ):%.o:%.c
+	$(CCC) -c $(CFLAGS) $< -o $@
+
+.PHONY: clean
+clean: 
+	rm $(COBJ) $(FOBJ) $(EXE)
+
